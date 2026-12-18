@@ -90,9 +90,11 @@ const worlds=[
  ['Oase','#291636','#ab4554','#ffb960','#ffdc90'],
  ['Kosmos','#090827','#46237d','#b565e6','#ccb6ff']
 ],diff=['Rustig','Normaal','Expert'],X=W/2,MAX=1.245;
-let save={size:0,style:0,stars:{},infinity:[0,0,0],d:1,speed:100,sound:true,motion:!window.matchMedia('(prefers-reduced-motion: reduce)').matches,guide:2,skin:0,done:{},best:[0,0,0],level:1};
+let save={touch:1,size:0,style:0,stars:{},infinity:[0,0,0],d:1,speed:100,sound:true,motion:!window.matchMedia('(prefers-reduced-motion: reduce)').matches,guide:2,skin:0,done:{},best:[0,0,0],level:1};
 try{Object.assign(save,JSON.parse(localStorage.rifOdyssey||'{}'))}catch{}
-function persist(){try{localStorage.rifOdyssey=JSON.stringify(save)}catch{}}
+function helpText(){return save.touch?'Tik boven het kanon om te schieten. Houd vast om te richten en verschuif je vinger. Laat los om te schieten of schuif onder het kanon om te annuleren.':'Veeg opzij om het kanon te draaien. Veeg omhoog om te schieten.'}
+cv.setAttribute('aria-label',helpText());
+function persist(){cv.setAttribute('aria-label',helpText());try{localStorage.rifOdyssey=JSON.stringify(save)}catch{}}
 let H,Y,line,back,grid,phase,level,score,record,limit,left,ammo,next,shot,gesture,mode,fx=[],lift=0,played=false,clock=0,angle=0,theme,A,types,combo=0,recoil=0,delay=0,result='',audio,cache,dirty=true;
 let unlocked=false,N=9,D=42,R=21,V=D*Math.sqrt(.75),endless=false,wave=0,zone=0,armed=0,ice=0,energy=0,stocks=[1,1,1],shots=0,misses=0,bank=0;
 const completed=n=>[0,1,2].some(d=>save.done[d+'/'+n]>0),total=()=>Array.from({length:50},(_,i)=>completed(i+1)).filter(Boolean).length;
@@ -336,8 +338,8 @@ function show(m){
  if(m==='settings'){
  html+='<h1>Instellingen</h1>';
  let select=(id,name,items)=>'<label>'+name+'<select id="'+id+'">'+items.map((s,i)=>'<option value="'+i+'" '+(save[id]===i?'selected':'')+'>'+s+'</option>').join('')+'</select></label>';
- html+=select('d','Moeilijkheid',diff)+select('size','Speelveld',['Klassiek · 9','Mini · 13'])+select('style','Balstijl',styles)+'<canvas id="preview" width="600" height="90"></canvas>'+select('skin','Thema',['Per wereld',...worlds.map(w=>w[0])])+select('guide','Richtlijn',['Uit','Kort','Volledig'])+
- '<label>Draaisnelheid<input id="speed" type="range" min="50" max="160" step="5" value="'+save.speed+'"></label>';
+ html+=select('touch','Bediening',['Touch 1 · Vegen','Touch 2 · Tikken'])+select('d','Moeilijkheid',diff)+select('size','Speelveld',['Klassiek · 9','Mini · 13'])+select('style','Balstijl',styles)+'<canvas id="preview" width="600" height="90"></canvas>'+select('skin','Thema',['Per wereld',...worlds.map(w=>w[0])])+select('guide','Richtlijn',['Uit','Kort','Volledig'])+
+ '<label>Touch 1 · Snelheid<input id="speed" type="range" min="50" max="160" step="5" value="'+save.speed+'"></label>';
  for(let [id,name] of [['sound','Geluid'],['motion','Extra animaties']])html+='<label>'+name+'<input type="checkbox" id="'+id+'" '+(save[id]?'checked':'')+'></label>';
  html+='<p>Wijzig je de moeilijkheid of het speelveld, dan begin je opnieuw. Mini heeft dertien bubbels per volle rij.</p>'+btn('Opslaan','apply','primary')+btn('Terug','pause')
  }else if(m==='help'){
@@ -354,7 +356,7 @@ function show(m){
  html+='<h1>'+(pause?'Pauze':win?(level===50?'Slotlevel gehaald!':'Level gehaald!'):'De lijn is bereikt')+'</h1><p>Score '+score+' &nbsp; · &nbsp; Record '+record+'</p>';
  if(endless)html+='<p>Willekeurige golven met steeds meer druk. Speel een golf leeg voor 500 bonuspunten per golfnummer.</p>';
  if(win)html+='<div style="color:#ffcb54;font-size:24px">'+'★'.repeat(misses===0?3:misses<=2?2:1)+'</div><p>'+shots+' schoten · '+misses+' missers · '+total()+' van 50 levels</p>'+(total()===50?btn(unlocked?'Eindeloos vrijgespeeld!':'Eindeloos spelen','infinite','primary'):'');
- if(pause)html+='<p>Veeg opzij om het kanon te draaien. Veeg omhoog om te schieten. Tik op de bubbel linksonder om van kleur te wisselen.</p><p>Raak drie of meer van dezelfde kleur. Losse bubbels vallen mee. Na '+limit+' missers komt er een rij bij. Blijf boven de rode lijn.</p>';
+ if(pause)html+='<p>'+helpText()+' Tik op de bubbel linksonder om van kleur te wisselen.</p><p>Raak drie of meer van dezelfde kleur. Losse bubbels vallen mee. Na '+limit+' missers komt er een rij bij. Blijf boven de rode lijn.</p>';
  html+=pause?btn('Verder spelen','resume','primary'):win&&level<50?btn('Naar level '+(level+1),'play'+(level+1),'primary'):'';
  html+=btn(endless?'Nieuwe eindeloze run':'Level opnieuw',endless?'infinite':'play'+level,m==='lost'?'primary':'')+btn('Levels en werelden','levels',win&&level===50?'primary':'')+btn('Instellingen','settings')+btn('Powerups en bonussen','help')
  }
@@ -371,7 +373,7 @@ panel.onclick=e=>{
  if(a.startsWith('world')){let item=$('tiles'+a.slice(5));panel.querySelectorAll('.tiles').forEach(t=>t.hidden=t!==item);item.scrollIntoView({block:'nearest'});return}
  if(a==='apply'){
  let old=save.d,size=save.size;
- for(let id of ['d','guide','skin','speed','size','style'])save[id]=+$(id).value;
+ for(let id of ['touch','d','guide','skin','speed','size','style'])save[id]=+$(id).value;
  for(let id of ['motion','sound'])save[id]=$(id).checked;
  invalidate();persist();tone(550,750);if(old!==save.d||size!==save.size)return start(level,endless);scenery();hud();a='pause'
  }
@@ -384,13 +386,29 @@ function swap(){if(mode!=='play'||shot)return;armed=0;[ammo,next]=[next,ammo];hu
 $('swap').onclick=swap;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')show('pause')});
 const area=$('play');
+function pointAim(e,p){
+ const rect=cv.getBoundingClientRect();
+ const x=(e.clientX-rect.left)*W/rect.width,y=(e.clientY-rect.top)*H/rect.height;
+ p.valid=x>=0&&x<=W&&y>=0&&y<Y;
+ rotate(p.valid?Math.atan2(x-X,Y-y):p.original);
+ return p.valid
+}
+area.oncontextmenu=e=>e.preventDefault();
 function rotate(a){angle=clamp(a,-MAX,MAX);invalidate()}
 area.onpointerdown=e=>{
  if(gesture||shot||mode!=='play'||e.button!==0)return;
+ if(save.touch){
+   const p={id:e.pointerId,direct:true,original:angle,preview:false};
+   if(!pointAim(e,p))return;
+   area.setPointerCapture(e.pointerId);gesture=p;
+   setTimeout(()=>{if(gesture===p){p.preview=true;dirty=true}},180);
+   return
+ }
  area.setPointerCapture(e.pointerId);dirty=true;gesture={id:e.pointerId,x:e.clientX,y:e.clientY,base:e.clientY,up:false}
 };
 function move(e){
  let p=gesture;if(!p||p.id!==e.pointerId)return;
+ if(p.direct)return pointAim(e,p);
  let dx=e.clientX-p.x,dy=p.y-e.clientY;
  if(p.up){if(e.clientY>p.base-3){p.up=false;p.x=e.clientX;p.y=p.base=e.clientY}return}
  if(p.base-e.clientY>8&&dy>Math.abs(dx)*.8){p.up=true;return}
@@ -399,8 +417,8 @@ function move(e){
  p.y=e.clientY
 }
 area.onpointermove=move;
-area.onpointerup=e=>{if(gesture?.id!==e.pointerId)return;move(e);dirty=true;if(gesture.up&&gesture.base-e.clientY>=23)fire();gesture=null};
-area.onpointercancel=area.onlostpointercapture=()=>{gesture=null;dirty=true};
+area.onpointerup=e=>{if(gesture?.id!==e.pointerId)return;move(e);dirty=true;const p=gesture;gesture=null;if(p.direct?p.valid:p.up&&p.base-e.clientY>=23)fire()};
+area.onpointercancel=area.onlostpointercapture=e=>{if(gesture?.id!==e.pointerId)return;if(gesture.direct)rotate(gesture.original);gesture=null;dirty=true};
 window.onkeydown=e=>{if(mode!=='play'||shot)return;if(['ArrowUp',' '].includes(e.key)){e.preventDefault();fire()}if(e.key==='ArrowLeft'||e.key==='ArrowRight')rotate(angle+(e.key==='ArrowLeft'?-1:1)*.025);if(e.key==='ArrowDown')swap();if(e.key==='Escape')show('pause')};
 function label(str,a,b,size=14,color='#fff'){g.textAlign='center';g.fillStyle=color;g.font='600 '+size+'px system-ui';g.fillText(str,a,b)}
 function stroke(a,b,u,v,color,width=2){g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(a,b);g.lineTo(u,v);g.stroke()}
@@ -457,13 +475,13 @@ function frame(now){
  g.setLineDash([6,7]);stroke(0,line,W,line,'#ff8799bc',1.6);g.setLineDash([]);
  for(let a of [0,W]){circle(g,a,line,10,'#ff56734a');circle(g,a,line,5,'#ff728a')}
  each((r,j,k)=>ball(g,px(r,j),py(r)-lift,k));
- if(!shot&&!lift&&!result&&save.guide){cache??=trace();if(cache)drawGuide(cache)}
+ if(!shot&&!lift&&!result&&save.guide&&(!save.touch||(gesture?.preview&&gesture.valid))){cache??=trace();if(cache)drawGuide(cache)}
  cannon();
  if(shot){if(save.motion)for(let i=1;i<6;i++){let p=shot.pos-10*i;if(p>0){let [x,y]=at(shot,p);circle(g,x,y,16-i*2,colors[ammo][1]+'55')}}
  let [x,y]=at(shot,shot.pos);ball(g,x,y,ammo);special(g,x,y,R)}
  if(!endless&&!armed&&!played&&level===1&&line>315&&!gesture&&Math.abs(angle)<.12){
  let b=line-47;
- for(let [a,str,ico] of [[86,'Veeg om te draaien','↔'],[292,'Veeg om te schieten','↑']]){
+ for(let [a,str,ico] of save.touch?[[86,'Tik om te schieten','◎'],[292,'Houd vast om te richten','⌖']]:[[86,'Veeg om te draaien','↔'],[292,'Veeg om te schieten','↑']]){
  g.fillStyle='#03152c99';g.beginPath();if(g.roundRect)g.roundRect(a-74,b-24,148,55,17);else g.rect(a-74,b-24,148,55);g.fill();label(ico,a,b,24,A);label(str,a,b+20,12,'#fff')}
  }
  for(let f of fx){f.t-=dt;g.globalAlpha=clamp(f.t*3,0,1);
