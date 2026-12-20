@@ -77,7 +77,7 @@ section.home{background:none;box-shadow:none;padding:10px}
 <header><button id="stage" aria-label="Kies een level"><svg viewBox="0 0 24 24"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z"/></svg><span><small id="world"></small><span id="caption">Level </span><span id="level"></span></span></button>
 <div style="text-align:center"><small>Score</small><div id="score"></div></div>
 <button id="menu" aria-label="Pauze en instellingen"><svg viewBox="0 0 24 24"><path d="M4 6h4m4 0h8M4 12h10m4 0h2M4 18h3m4 0h9"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></button></header>
-<div id="play"><canvas id="sea" aria-label="Veeg opzij om het kanon te draaien. Veeg omhoog om te schieten."></canvas></div>
+<div id="play"><canvas id="sea" aria-label="Tik boven het kanon om te schieten. Houd vast en sleep om de baan te bekijken. Laat los om te schieten of sleep onder het kanon om te annuleren."></canvas></div>
 <footer><button id="swap" aria-label="Wissel met de volgende bubbel"><canvas id="next" width="102" height="102"></canvas><svg viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg></button>
 <div id="tools">
 <button id="p0" aria-label="Nova explosie"><svg viewBox="0 0 24 24" style="color:#ffb36b"><path d="M12 2l2 7 8-3-5 7 5 5-8-1-2 6-3-7-7 2 5-6-4-7 7 4z"/></svg>Nova<span id="n0"></span></button>
@@ -394,7 +394,7 @@ html='<h1>Balstijlen</h1><div class="duo">'+styles.map((v,i)=>btn('<canvas width
  for(let [id,name] of [['sound','Geluid'],['motion','Extra animaties']])html+='<label>'+name+'<input type="checkbox" id="'+id+'" '+(save[id]?'checked':'')+'></label>';
  html+='<p>Wijzig je de moeilijkheid of het speelveld, dan begin je opnieuw. Mini heeft dertien bubbels per volle rij.</p>'+btn('Opslaan','apply','primary')+btn('Terug','pause')
  }else if(m==='help'){
- html+='<h1>Speluitleg</h1><p>Veeg opzij om te richten en omhoog om te schieten. Tik linksonder om te wisselen. Combineer drie dezelfde kleuren. Na een aantal missers zakt het veld. Blijf boven de rode lijn.</p><h2>Powerups</h2><p>Je begint met één van elk. Elke twintig verwijderde bubbels vullen een van je kleinste voorraden aan, tot drie per soort.</p><p>Nova knalt alle bubbels binnen twee ringen weg. Prisma verwijdert de grootste aangrenzende kleurgroep, ook als je maar één bubbel raakt. Tik nogmaals om te annuleren.</p><p>Vorst beschermt je teller bij de volgende drie missers. De rode lijn blijft gevaarlijk.</p><p>Een kaats levert bij een treffer 25 extra punten op. Opeenvolgende treffers verhogen je vermenigvuldiger tot vijf.</p><p>Haal drie sterren zonder missers, twee met één of twee missers. </p>'+btn('Terug','pause','primary')
+ html+='<h1>Speluitleg</h1><p>Tik boven het kanon om te schieten. Houd vast en sleep om de baan te bekijken. Laat los om te schieten of sleep onder het kanon om te annuleren. Tik linksonder om te wisselen. Combineer drie dezelfde kleuren. Na een aantal missers zakt het veld. Blijf boven de rode lijn.</p><h2>Powerups</h2><p>Je begint met één van elk. Elke twintig verwijderde bubbels vullen een van je kleinste voorraden aan, tot drie per soort.</p><p>Nova knalt alle bubbels binnen twee ringen weg. Prisma verwijdert de grootste aangrenzende kleurgroep, ook als je maar één bubbel raakt. Tik nogmaals om te annuleren.</p><p>Vorst beschermt je teller bij de volgende drie missers. De rode lijn blijft gevaarlijk.</p><p>Een kaats levert bij een treffer 25 extra punten op. Opeenvolgende treffers verhogen je vermenigvuldiger tot vijf.</p><p>Haal drie sterren zonder missers, twee met één of twee missers. </p>'+btn('Terug','pause','primary')
  }else if(m==='levels'){
 html='<h1>Werelden</h1><p>'+total()+' / 200 gehaald · '+diff[save.d]+'</p>'+btn('Moeilijkheid wijzigen','settings')
 
@@ -407,7 +407,7 @@ html='<h1>Werelden</h1><p>'+total()+' / 200 gehaald · '+diff[save.d]+'</p>'+btn
  html+='<h1>'+(m==='finish'?'Sprint voltooid!':pause?'Pauze':win?(level===200?'Slotlevel gehaald!':'Level gehaald!'):'De lijn is bereikt')+'</h1><p>Score '+score+' &nbsp; · &nbsp; Record '+record+'</p>';
  if(sprint)html+='<p>Sprint · '+shots+' / 30 schoten</p>';else if(endless)html+='<p>Willekeurige golven met steeds meer druk. Speel een golf leeg voor 500 bonuspunten per golfnummer.</p>';
  if(win)html+='<div style="color:#ffcb54;font-size:24px">'+'★'.repeat(misses===0?3:misses<=2?2:1)+'</div><p>'+shots+' schoten · '+misses+' missers · '+total()+' van 200 levels</p>'+(total()===200?btn(unlocked?'Eindeloos vrijgespeeld!':'Eindeloos spelen','infinite','primary'):'');
- if(pause)html+='<p>Veeg opzij om het kanon te draaien. Veeg omhoog om te schieten. Tik op de bubbel linksonder om van kleur te wisselen.</p><p>Raak drie of meer van dezelfde kleur. Losse bubbels vallen mee. Na '+limit+' missers komt er een rij bij. Blijf boven de rode lijn.</p>';
+ if(pause)html+='<p>Tik boven het kanon om te schieten. Houd vast en sleep om de baan te bekijken. Laat los om te schieten of sleep onder het kanon om te annuleren. Tik op de bubbel linksonder om van kleur te wisselen.</p><p>Raak drie of meer van dezelfde kleur. Losse bubbels vallen mee. Na '+limit+' missers komt er een rij bij. Blijf boven de rode lijn.</p>';
  html+=pause?btn('Verder spelen','resume','primary'):win&&level<200?btn('Naar level '+(level+1),'play'+(level+1),'primary'):'';
  html+=btn(sprint?'Nieuwe sprint':endless?'Nieuwe eindeloze run':'Level opnieuw',sprint?'sprint':endless?'infinite':'play'+level,m==='lost'?'primary':'')+btn('Levels en werelden','levels',win&&level===200?'primary':'')+btn('Instellingen','settings')+btn('Powerups en bonussen','help')+btn('Hoofdmenu','home')
  }
@@ -449,12 +449,20 @@ $('swap').onclick=swap;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')show('pause')});
 const area=$('play');
 function rotate(a){angle=clamp(a,-MAX,MAX);invalidate()}
+function directAim(e){
+ const rect=cv.getBoundingClientRect();
+ const x=(e.clientX-rect.left)*W/rect.width,y=(e.clientY-rect.top)*H/rect.height;
+ if(y>=Y)return false;
+ rotate(Math.atan2(x-X,Y-y));return true
+}
+area.oncontextmenu=e=>e.preventDefault();
 area.onpointerdown=e=>{
  if(gesture||shot||mode!=='play'||e.button!==0)return;
- area.setPointerCapture(e.pointerId);dirty=true;gesture={id:e.pointerId,x:e.clientX,y:e.clientY,base:e.clientY,up:false}
+ area.setPointerCapture(e.pointerId);dirty=true;lift=0;gesture={direct:directAim(e),id:e.pointerId,x:e.clientX,y:e.clientY,base:e.clientY,up:false}
 };
 function move(e){
  let p=gesture;if(!p||p.id!==e.pointerId)return;
+ if(p.direct){p.cancel=!directAim(e);dirty=true;return}
  let dx=e.clientX-p.x,dy=p.y-e.clientY;
  if(p.up){if(e.clientY>p.base-3){p.up=false;p.x=e.clientX;p.y=p.base=e.clientY}return}
  if(p.base-e.clientY>8&&dy>Math.abs(dx)*.8){p.up=true;return}
@@ -463,8 +471,8 @@ function move(e){
  p.y=e.clientY
 }
 area.onpointermove=move;
-area.onpointerup=e=>{if(gesture?.id!==e.pointerId)return;move(e);dirty=true;if(gesture.up&&gesture.base-e.clientY>=23)fire();gesture=null};
-area.onpointercancel=area.onlostpointercapture=()=>{gesture=null;dirty=true};
+area.onpointerup=e=>{if(gesture?.id!==e.pointerId)return;move(e);dirty=true;const shoot=gesture.direct?!gesture.cancel:gesture.up&&gesture.base-e.clientY>=23;gesture=null;if(shoot)fire()};
+area.onpointercancel=area.onlostpointercapture=e=>{if(gesture?.id!==e.pointerId)return;gesture=null;dirty=true};
 window.onkeydown=e=>{if(mode!=='play'||shot)return;if(['ArrowUp',' '].includes(e.key)){e.preventDefault();fire()}if(e.key==='ArrowLeft'||e.key==='ArrowRight')rotate(angle+(e.key==='ArrowLeft'?-1:1)*.025);if(e.key==='ArrowDown')swap();if(e.key==='Escape')show('pause')};
 function label(str,a,b,size=14,color='#fff'){g.textAlign='center';g.fillStyle=color;g.font='600 '+size+'px system-ui';g.fillText(str,a,b)}
 function stroke(a,b,u,v,color,width=2){g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(a,b);g.lineTo(u,v);g.stroke()}
@@ -487,11 +495,11 @@ function cannon(){
  if(!shot){g.rotate(-angle);ball(g,0,0,ammo,26);special(g,0,0,22)}else circle(g,0,0,9,A+'77');
  g.restore()
 }
-function drawGuide(t){
- let end=save.guide===1?Math.min(t.length,170):t.length;
+function drawGuide(t,guide){
+ let end=guide===1?Math.min(t.length,170):t.length;
  for(let p=68+(save.motion?clock*31%15:0);p<end-10;p+=15){let [x,y]=at(t,p);circle(g,x,y,3.8,'#03122f75');circle(g,x,y,2.4,colors[ammo][0])}
  for(let s of t.segs)if(s.to<end)ring(s.endX,s.endY,5,A,2);
- if(save.guide===2){let x=px(t.r,t.j),y=py(t.r);g.globalAlpha=.38;ball(g,x,y,ammo);g.globalAlpha=1;special(g,x,y,R);ring(x,y,R*.9,'#fff',1.5);if(armed===1)ring(x,y,D*2.03,'#ffb16eaa',1.5)}
+ if(guide===2){let x=px(t.r,t.j),y=py(t.r);g.globalAlpha=.38;ball(g,x,y,ammo);g.globalAlpha=1;special(g,x,y,R);ring(x,y,R*.9,'#fff',1.5);if(armed===1)ring(x,y,D*2.03,'#ffb16eaa',1.5)}
 }
 function ambient(){
  for(let i=0;i<24;i++){
@@ -521,13 +529,15 @@ function frame(now){
  g.setLineDash([6,7]);stroke(0,line,W,line,'#ff8799bc',1.6);g.setLineDash([]);
  for(let a of [0,W]){circle(g,a,line,10,'#ff56734a');circle(g,a,line,5,'#ff728a')}
  each((r,j,k)=>ball(g,px(r,j),py(r)-lift,k));
- if(!shot&&!lift&&!result&&save.guide){cache??=trace();if(cache)drawGuide(cache)}
+ const guide=gesture?.direct?(gesture.cancel?0:2):save.guide;
+ if(!shot&&!lift&&!result&&guide){cache??=trace();if(cache)drawGuide(cache,guide)}
+ if(gesture?.cancel)label('Laat los om te annuleren',X,line-23,15)
  cannon();
  if(shot){if(save.motion)for(let i=1;i<6;i++){let p=shot.pos-10*i;if(p>0){let [x,y]=at(shot,p);circle(g,x,y,16-i*2,colors[ammo][1]+'55')}}
  let [x,y]=at(shot,shot.pos);ball(g,x,y,ammo);special(g,x,y,R)}
  if(!endless&&!armed&&!played&&level===1&&line>315&&!gesture&&Math.abs(angle)<.12){
  let b=line-47;
- for(let [a,str,ico] of [[86,'Veeg om te draaien','↔'],[292,'Veeg om te schieten','↑']]){
+ for(let [a,str,ico] of [[86,'Houd vast en richt','↔'],[292,'Tik om te schieten','↑']]){
  g.fillStyle='#03152c99';g.beginPath();if(g.roundRect)g.roundRect(a-74,b-24,148,55,17);else g.rect(a-74,b-24,148,55);g.fill();label(ico,a,b,24,A);label(str,a,b+20,12,'#fff')}
  }
  for(let f of fx){f.t-=dt;g.globalAlpha=clamp(f.t*3,0,1);
